@@ -1,0 +1,15 @@
+{
+  "policy_version": "ret-2026.12-v1",
+  "bm25_k1": 1.35,
+  "bm25_b": 0.72,
+  "top_k": 5,
+  "min_score": 0.12,
+  "max_history_turns": 6,
+  "cjk_bigram_weight": 0.85,
+  "exact_symbol_boost": 1.4,
+  "time_bucket_minutes": 60,
+  "enforce_pre_retrieval_acl": true,
+  "enforce_cutoff_isolation": true,
+  "empty_query_status": "EMPTY_HIT_NO_AUTHORIZED_CLAUSE",
+  "all_denied_status": "ALL_CANDIDATES_BLINDED_DENIED"
+}

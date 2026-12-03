@@ -1,0 +1,40 @@
+{
+  "sessions": [
+    {
+      "session_id": "SES-BJ01-20261110-A",
+      "site_id": "SITE-BJ-01",
+      "protocol_id": "ONCO-2026-III",
+      "user_id": "crc_lin_01",
+      "turns": [
+        {
+          "turn_no": 1,
+          "asked_at": "2026-11-10T14:00:00+08:00",
+          "query": "ONCO-2026-III 入组时肾功能 eGFR 和总胆红素（μmol/L）的筛选阈值是多少？"
+        },
+        {
+          "turn_no": 2,
+          "asked_at": "2026-11-10T14:05:00+08:00",
+          "query": "如果受试者存在无症状脑转移，上述方案的排除标准允许放疗稳定后入组吗？"
+        },
+        {
+          "turn_no": 3,
+          "asked_at": "2026-11-16T09:30:00+08:00",
+          "query": "请复核这项肾功能指标和脑转移排除项在最新伦理修订后的要求。"
+        }
+      ]
+    },
+    {
+      "session_id": "SES-BJ01-PHARM-B",
+      "site_id": "SITE-BJ-01",
+      "protocol_id": "ONCO-2026-III",
+      "user_id": "pharm_zhou_02",
+      "turns": [
+        {
+          "turn_no": 1,
+          "asked_at": "2026-11-16T10:00:00+08:00",
+          "query": "A-301 注射液与安慰剂避光输液袋的非盲药师配药核对要求是什么？"
+        }
+      ]
+    }
+  ]
+}

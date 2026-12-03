@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinical-trial-rag"
+version = "0.1.0"
+description = "Clinical trial eligibility dialog retrieval with blinded role isolation and protocol amendment citation expiry"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+clinical-trial-rag = "clinical_trial_rag.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

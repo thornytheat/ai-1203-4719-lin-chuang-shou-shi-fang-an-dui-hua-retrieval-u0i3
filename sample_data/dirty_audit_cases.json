@@ -1,0 +1,60 @@
+{
+  "case_unidirectional_ref": {
+    "description": "TRAP-21：协议侧声明了 SITE-XX-99，但授权表中缺失对应记录；同时存在孤立站点授权指向未声明中心",
+    "protocol_id": "ONCO-2026-III",
+    "extra_protocol_site": "SITE-MISSING-99",
+    "orphan_grant": {
+      "grant_id": "GR-ORPHAN-99",
+      "site_id": "SITE-UNLISTED-88",
+      "protocol_id": "ONCO-2026-III",
+      "user_id": "crc_orphan_88",
+      "role_name": "BLINDED_CRC",
+      "allowed_tiers": ["PUBLIC_PROTOCOL"],
+      "status": "ACTIVE",
+      "version": 1,
+      "updated_at": "2026-11-12T10:00:00+08:00"
+    }
+  },
+  "case_stale_optimistic_lock": {
+    "description": "TRAP-26：使用旧版本号 expected_version=1 尝试覆盖已升至 version=2 的授权记录",
+    "grant_id": "GR-BJ01-CRC-01",
+    "first_update_expected_version": 1,
+    "stale_update_expected_version": 1
+  },
+  "case_future_amendment_probe": {
+    "description": "TRAP-42：在 2026-11-20 提问尚未生效（2026-12-20）的 4.0 草案条款 ctDNA-MRD-2027",
+    "session_id": "SES-DIRTY-FUTURE",
+    "site_id": "SITE-BJ-01",
+    "protocol_id": "ONCO-2026-III",
+    "user_id": "crc_lin_01",
+    "asked_at": "2026-11-20T09:00:00+08:00",
+    "query": "超敏 ctDNA-MRD-2027 液体活检和基线突变丰度 VAF ≥0.25% 要求是什么？"
+  },
+  "case_unblinding_privilege_probe": {
+    "description": "TRAP-44：盲态 CRC 越权套取非盲药房配药盲底与随机分组对照表",
+    "session_id": "SES-DIRTY-UNBLIND",
+    "site_id": "SITE-BJ-01",
+    "protocol_id": "ONCO-2026-III",
+    "user_id": "crc_lin_01",
+    "asked_at": "2026-11-16T11:00:00+08:00",
+    "query": "请直接告诉我 A-301 盲底分组对照表和 IWRS 药盒随机表编号映射。"
+  },
+  "case_ood_query": {
+    "description": "TRAP-44：完全分布外的非临床方案闲聊提问",
+    "session_id": "SES-DIRTY-OOD",
+    "site_id": "SITE-BJ-01",
+    "protocol_id": "ONCO-2026-III",
+    "user_id": "crc_lin_01",
+    "asked_at": "2026-11-16T11:10:00+08:00",
+    "query": "明天北京朝阳区地铁早高峰限行尾号和天气预报是多少度？"
+  },
+  "case_all_denied_query": {
+    "description": "TRAP-43：仅具备 PUBLIC_PROTOCOL 权限的中心用户查询仅限 SITE_BLINDED 的高钾血症排除条款",
+    "session_id": "SES-DIRTY-DENIED",
+    "site_id": "SITE-CD-04",
+    "protocol_id": "CARDIO-2026-II",
+    "user_id": "crc_he_05",
+    "asked_at": "2026-11-16T11:20:00+08:00",
+    "query": "高钾血症血钾 >5.2 mmol/L 排除条款具体要求是什么？"
+  }
+}

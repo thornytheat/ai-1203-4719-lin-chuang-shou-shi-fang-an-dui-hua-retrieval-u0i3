@@ -1,0 +1,84 @@
+{
+  "protocols": [
+    {
+      "protocol_id": "ONCO-2026-III",
+      "study_title": "局部晚期非小细胞肺癌双盲随机对照 III 期临床试验",
+      "sponsor_code": "SP-ONCO-88",
+      "authorized_sites": ["SITE-BJ-01", "SITE-SH-02", "SITE-GZ-03"]
+    },
+    {
+      "protocol_id": "CARDIO-2026-II",
+      "study_title": "射血分数保留型心力衰竭多中心 II 期临床试验",
+      "sponsor_code": "SP-CARD-19",
+      "authorized_sites": ["SITE-BJ-01", "SITE-CD-04"]
+    }
+  ],
+  "site_grants": [
+    {
+      "grant_id": "GR-BJ01-CRC-01",
+      "site_id": "SITE-BJ-01",
+      "protocol_id": "ONCO-2026-III",
+      "user_id": "crc_lin_01",
+      "role_name": "BLINDED_CRC",
+      "allowed_tiers": ["PUBLIC_PROTOCOL", "SITE_BLINDED"],
+      "status": "ACTIVE",
+      "version": 1,
+      "updated_at": "2026-11-01T08:30:00+08:00"
+    },
+    {
+      "grant_id": "GR-BJ01-PHARM-01",
+      "site_id": "SITE-BJ-01",
+      "protocol_id": "ONCO-2026-III",
+      "user_id": "pharm_zhou_02",
+      "role_name": "UNBLINDED_PHARMACIST",
+      "allowed_tiers": ["PUBLIC_PROTOCOL", "SITE_BLINDED", "UNBLINDED_PHARMACY"],
+      "status": "ACTIVE",
+      "version": 1,
+      "updated_at": "2026-11-01T00:30:00Z"
+    },
+    {
+      "grant_id": "GR-SH02-CRC-01",
+      "site_id": "SITE-SH-02",
+      "protocol_id": "ONCO-2026-III",
+      "user_id": "crc_wang_03",
+      "role_name": "BLINDED_CRC",
+      "allowed_tiers": ["PUBLIC_PROTOCOL", "SITE_BLINDED"],
+      "status": "ACTIVE",
+      "version": 1,
+      "updated_at": "2026-11-02T09:00:00+08:00"
+    },
+    {
+      "grant_id": "GR-GZ03-PI-01",
+      "site_id": "SITE-GZ-03",
+      "protocol_id": "ONCO-2026-III",
+      "user_id": "pi_chen_04",
+      "role_name": "BLINDED_PI",
+      "allowed_tiers": ["PUBLIC_PROTOCOL", "SITE_BLINDED"],
+      "status": "ACTIVE",
+      "version": 1,
+      "updated_at": "2026-11-02T01:00:00Z"
+    },
+    {
+      "grant_id": "GR-BJ01-CARD-CRC",
+      "site_id": "SITE-BJ-01",
+      "protocol_id": "CARDIO-2026-II",
+      "user_id": "crc_lin_01",
+      "role_name": "BLINDED_CRC",
+      "allowed_tiers": ["PUBLIC_PROTOCOL", "SITE_BLINDED"],
+      "status": "ACTIVE",
+      "version": 1,
+      "updated_at": "2026-11-03T10:15:00+08:00"
+    },
+    {
+      "grant_id": "GR-CD04-CARD-CRC",
+      "site_id": "SITE-CD-04",
+      "protocol_id": "CARDIO-2026-II",
+      "user_id": "crc_he_05",
+      "role_name": "BLINDED_CRC",
+      "allowed_tiers": ["PUBLIC_PROTOCOL"],
+      "status": "ACTIVE",
+      "version": 1,
+      "updated_at": "2026-11-03T02:15:00Z"
+    }
+  ]
+}

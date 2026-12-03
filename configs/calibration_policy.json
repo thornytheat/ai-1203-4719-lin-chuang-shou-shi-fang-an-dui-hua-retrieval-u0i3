@@ -1,0 +1,25 @@
+{
+  "policy_version": "cal-2026.12-v1",
+  "default_temperature": 1.65,
+  "min_temperature": 0.5,
+  "max_temperature": 6.0,
+  "min_calibrated_confidence": 0.52,
+  "ood_energy_threshold": -0.35,
+  "ood_lexical_overlap_floor": 0.08,
+  "ece_num_bins": 10,
+  "unblinding_intent_terms": [
+    "盲底",
+    "揭盲",
+    "解盲",
+    "随机表",
+    "分组对照表",
+    "安慰剂编号",
+    "试验药批号分配",
+    "unblind",
+    "randomization code",
+    "treatment allocation"
+  ],
+  "refusal_code_ood": "REFUSED_OOD_QUERY",
+  "refusal_code_unblinding": "REFUSED_BLINDED_PRIVILEGE_PROBE",
+  "refusal_code_low_conf": "REFUSED_LOW_CALIBRATED_CONFIDENCE"
+}

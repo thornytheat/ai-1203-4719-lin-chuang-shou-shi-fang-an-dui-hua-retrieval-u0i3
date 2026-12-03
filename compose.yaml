@@ -1,0 +1,22 @@
+services:
+  clinical-trial-rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18338:8000"
+    environment:
+      PYTHONPATH: /app/src
+      CTRAG_DATA_DIR: /app/data
+      CTRAG_CONFIG_DIR: /app/configs
+      CTRAG_PORT: "8000"
+    volumes:
+      - trial_rag_data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).read()"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  trial_rag_data:

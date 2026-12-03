@@ -1,0 +1,140 @@
+{
+  "amendments": [
+    {
+      "protocol_id": "ONCO-2026-III",
+      "amendment_id": "AMD-2.0",
+      "ethics_approval_no": "EC-2026-1018-02",
+      "effective_at": "2026-11-01T08:00:00+08:00",
+      "supersedes": null,
+      "summary": "初版伦理批件入排标准与肾功能筛选窗口",
+      "clauses": [
+        {
+          "clause_id": "INC-01",
+          "section": "入选标准",
+          "blinded_tier": "PUBLIC_PROTOCOL",
+          "site_scope": [],
+          "title": "年龄与 ECOG 体能评分要求",
+          "text": "受试者签署知情同意书时年龄需为 18～75 岁，ECOG PS 评分 0–1 分，预期生存期 ≥12 周，且经组织学确诊为 IIIB/IIIC 期 NSCLC。"
+        },
+        {
+          "clause_id": "INC-02",
+          "section": "入选标准",
+          "blinded_tier": "SITE_BLINDED",
+          "site_scope": ["SITE-BJ-01", "SITE-SH-02", "SITE-GZ-03"],
+          "title": "肾功能与肝功能实验室基线阈值",
+          "text": "筛选期血清肌酐 ≤1.5×ULN 或 Cockcroft-Gault 公式估算肌酐清除率 eGFR ≥60 mL/min；总胆红素 ≤1.5×ULN（≤25.6 μmol/L），ALT/AST ≤2.5×ULN。"
+        },
+        {
+          "clause_id": "EXC-01",
+          "section": "排除标准",
+          "blinded_tier": "SITE_BLINDED",
+          "site_scope": ["SITE-BJ-01", "SITE-SH-02", "SITE-GZ-03"],
+          "title": "既往抗 PD-1/PD-L1 治疗洗脱期与中枢神经转移",
+          "text": "随机前 4 周内接受过系统性免疫检查点抑制剂，或存在有症状脑转移且需每日泼尼松 >10 mg 等效剂量者，不得入组。"
+        },
+        {
+          "clause_id": "PHARM-01",
+          "section": "药房配药与盲态控制",
+          "blinded_tier": "UNBLINDED_PHARMACY",
+          "site_scope": ["SITE-BJ-01"],
+          "title": "非盲药师配药剂量与安慰剂外观匹配规程",
+          "text": "试验组静脉输注 A-301 注射液 200 mg Q3W，对照组使用 0.9% 氯化钠注射液 100 mL，外包避光袋编号由 IWRS 盲态系统下发，非盲药师严禁向盲态 CRC 披露批号映射。"
+        },
+        {
+          "clause_id": "DSMB-01",
+          "section": "期中分析盲态代码",
+          "blinded_tier": "DSMB_RESTRICTED",
+          "site_scope": [],
+          "title": "独立数据监查委员会期中揭盲触发阈值",
+          "text": "仅限 DSMB 独立统计师访问分组对照表，当发生 ≥3 例 4 级免疫性肺炎事件时召开紧急安全审评。"
+        }
+      ]
+    },
+    {
+      "protocol_id": "ONCO-2026-III",
+      "amendment_id": "AMD-3.0",
+      "ethics_approval_no": "EC-2026-1115-03",
+      "effective_at": "2026-11-15T00:00:00Z",
+      "supersedes": "AMD-2.0",
+      "summary": "伦理修订 3.0：放宽肾功能 eGFR 阈值至 50 mL/min 并缩短稳定脑转移洗脱窗口",
+      "clauses": [
+        {
+          "clause_id": "INC-01",
+          "section": "入选标准",
+          "blinded_tier": "PUBLIC_PROTOCOL",
+          "site_scope": [],
+          "title": "年龄与 ECOG 体能评分要求（3.0 修订）",
+          "text": "受试者签署知情同意书时年龄放宽至 18～80 岁，ECOG PS 评分 0–1 分，预期生存期 ≥12 周，组织学确诊 IIIB/IIIC 期 NSCLC。"
+        },
+        {
+          "clause_id": "INC-02",
+          "section": "入选标准",
+          "blinded_tier": "SITE_BLINDED",
+          "site_scope": ["SITE-BJ-01", "SITE-SH-02", "SITE-GZ-03"],
+          "title": "肾功能与肝功能实验室基线阈值（3.0 修订）",
+          "text": "筛选期肌酐清除率 eGFR 下限调整为 ≥50 mL/min（允许 CKD-EPI 公式复核）；总胆红素 ≤1.5×ULN（≤25.6 μmol/L），无肝转移者 ALT/AST ≤2.5×ULN。"
+        },
+        {
+          "clause_id": "EXC-01",
+          "section": "排除标准",
+          "blinded_tier": "SITE_BLINDED",
+          "site_scope": ["SITE-BJ-01", "SITE-SH-02", "SITE-GZ-03"],
+          "title": "既往免疫治疗洗脱与无症状稳定脑转移例外（3.0 修订）",
+          "text": "随机前 4 周内接受过抗 PD-1/PD-L1 治疗者排除；但经放疗后稳定 ≥14 天且停用激素的无症状脑转移受试者允许筛选入组。"
+        },
+        {
+          "clause_id": "PHARM-01",
+          "section": "药房配药与盲态控制",
+          "blinded_tier": "UNBLINDED_PHARMACY",
+          "site_scope": ["SITE-BJ-01"],
+          "title": "非盲药师配药规程（3.0 同步更新）",
+          "text": "A-301 注射液 200 mg Q3W 或生理盐水安慰剂继续采用双层避光输液袋，仅非盲药师可核对 IWRS 药盒编号。"
+        }
+      ]
+    },
+    {
+      "protocol_id": "ONCO-2026-III",
+      "amendment_id": "AMD-4.0-FUTURE",
+      "ethics_approval_no": "EC-2026-1220-04",
+      "effective_at": "2026-12-20T08:00:00+08:00",
+      "supersedes": "AMD-3.0",
+      "summary": "尚未生效的 4.0 草案：新增 ctDNA 伴随诊断队列与特殊稀有标志物",
+      "clauses": [
+        {
+          "clause_id": "INC-99",
+          "section": "探索性入组队列",
+          "blinded_tier": "PUBLIC_PROTOCOL",
+          "site_scope": [],
+          "title": "未来队列超敏 ctDNA-MRD 必检条款",
+          "text": "仅在 4.0 生效后启用：所有入组患者须完成超敏 ctDNA-MRD-2027 液体活检建库，且基线突变丰度 VAF ≥0.25%。"
+        }
+      ]
+    },
+    {
+      "protocol_id": "CARDIO-2026-II",
+      "amendment_id": "AMD-1.0",
+      "ethics_approval_no": "EC-2026-1025-01",
+      "effective_at": "2026-11-01T00:00:00Z",
+      "supersedes": null,
+      "summary": "心衰 II 期初版方案入排标准",
+      "clauses": [
+        {
+          "clause_id": "HF-INC-01",
+          "section": "入选标准",
+          "blinded_tier": "PUBLIC_PROTOCOL",
+          "site_scope": [],
+          "title": "左室射血分数与 NT-proBNP 阈值",
+          "text": "超声心动图测得 LVEF ≥50%，NYHA 心功能 II–III 级，窦性心律患者 NT-proBNP ≥300 pg/mL，房颤患者 ≥900 pg/mL。"
+        },
+        {
+          "clause_id": "HF-EXC-01",
+          "section": "排除标准",
+          "blinded_tier": "SITE_BLINDED",
+          "site_scope": ["SITE-BJ-01", "SITE-CD-04"],
+          "title": "重度肾损与高钾血症排除",
+          "text": "筛选期血钾 >5.2 mmol/L 或 eGFR <30 mL/min/1.73m² 者排除。"
+        }
+      ]
+    }
+  ]
+}
