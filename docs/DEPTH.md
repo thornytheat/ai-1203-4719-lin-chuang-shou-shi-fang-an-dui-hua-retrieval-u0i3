@@ -16,6 +16,7 @@
 | M5 | `citation_expiry_check` | 方案伦理升版或中心授权撤销时作废旧会话引用并触发重检、代码+配置+修订多维指纹缓存失效与阶段图环检测 | `src/clinical_trial_rag/citation_expiry_check/contracts.py`, `src/clinical_trial_rag/citation_expiry_check/service.py` | `tests/test_citation_expiry_check.py` |
 | M6 | `evidence_brief_builder` | 基于现行授权条款合成逐条引证摘要、温度缩放置信度校准（降 ECE）与 OOD/越权盲底拒识门限 | `src/clinical_trial_rag/evidence_brief_builder/contracts.py`, `src/clinical_trial_rag/evidence_brief_builder/service.py` | `tests/test_evidence_brief_builder.py` |
 | M7 | `crc_query_ledger` | 绑定盲态权限摘要与伦理修订版本的 SQLite WAL 问答台账、哈希链完整性校验与原子 JSON 导出 | `src/clinical_trial_rag/crc_query_ledger/contracts.py`, `src/clinical_trial_rag/crc_query_ledger/service.py` | `tests/test_crc_query_ledger.py` |
+| M8 | `calibration_reviews` | 复核样本驱动的温度缩放校准版本库、批次幂等与撤回作废、共用校准逐问适用性裁定 | `src/clinical_trial_rag/calibration_reviews/contracts.py`, `src/clinical_trial_rag/calibration_reviews/service.py` | `tests/test_calibration_reviews.py` |
 
 ## 深度陷阱登记
 
@@ -29,3 +30,6 @@
 | TRAP-44 | 未校准置信度盲目放行与 OOD 高置信误判 | 网格搜索拟合温度缩放参数降低 ECE，叠加能量分数门限、词汇重叠下限与盲态套话拒识 | `src/clinical_trial_rag/evidence_brief_builder/service.py` | `tests/test_evidence_brief_builder.py` |
 | TRAP-45 | 中英混排/医学符号/组合字符 Offset 错位 | NFKC 与大小写归一过程中逐字素建立 `norm_to_raw_start/end` 映射表，保证切片逐字吻合原文 | `src/clinical_trial_rag/dialog_coref_tracker/service.py` | `tests/test_dialog_coref_tracker.py` |
 | TRAP-54 | 多阶段缓存图成环与配置变更后陈旧复用 | DFS 检测阶段依赖图环并抛 `CacheGraphCycleError`；缓存键强绑定代码版本、配置哈希、修订摘要与 ACL 摘要 | `src/clinical_trial_rag/citation_expiry_check/service.py` | `tests/test_citation_expiry_check.py` |
+| TRAP-55 | 复核批次重跑重复计入、撤回后旧校准版本仍放行 | 批次 `fingerprint` 校验实现“同批只生效一次、内容冲突拒绝”；撤回把来源版本置 `REVOKED` 并用幸存样本重建 | `src/clinical_trial_rag/calibration_reviews/service.py` | `tests/test_calibration_reviews.py` |
+| TRAP-56 | 校准切换与问答并发导致同回执置信度与拒识混用版本 | `calibrated_query` 锁内一次性抓取不可变 `CalibrationSnapshot`，检索/合成/台账共用同一版本 | `src/clinical_trial_rag/calibration_reviews/service.py`, `src/clinical_trial_rag/evidence_brief_builder/service.py`, `src/clinical_trial_rag/pipeline.py` | `tests/test_calibration_reviews.py` |
+| TRAP-57 | 本中心样本不足沿用共用校准却放过本地高频误判问法 | 逐问适用性裁定：本地同问法样本不足且有误判即 `deferred` 并返回 `REFUSED_DEFERRED_LOCAL_CALIBRATION` | `src/clinical_trial_rag/calibration_reviews/service.py` | `tests/test_calibration_reviews.py` |

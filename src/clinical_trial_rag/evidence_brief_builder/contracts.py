@@ -32,12 +32,98 @@ class CalibrationPolicy:
     refusal_code_ood: str = "REFUSED_OOD_QUERY"
     refusal_code_unblinding: str = "REFUSED_BLINDED_PRIVILEGE_PROBE"
     refusal_code_low_conf: str = "REFUSED_LOW_CALIBRATED_CONFIDENCE"
+    # Review-driven recalibration governance.
+    baseline_calibration_version_id: str = "CAL-BASELINE-v1"
+    min_calibration_samples: int = 2
+    min_site_review_samples: int = 5
+    min_form_review_samples: int = 3
+    max_form_misjudgment_rate: float = 0.5
+    refusal_code_deferred_calibration: str = "REFUSED_DEFERRED_LOCAL_CALIBRATION"
+    refusal_code_revoked_calibration: str = "REFUSED_CALIBRATION_VERSION_REVOKED"
 
     def __post_init__(self) -> None:
         if self.default_temperature <= 0.0:
             raise ValueError("default_temperature must be > 0")
         if self.ece_num_bins < 2:
             raise ValueError("ece_num_bins must be >= 2")
+        if self.min_site_review_samples < 1 or self.min_form_review_samples < 1:
+            raise ValueError("review sample minimums must be >= 1")
+        if self.min_calibration_samples < 1:
+            raise ValueError("min_calibration_samples must be >= 1")
+        if not 0.0 <= self.max_form_misjudgment_rate <= 1.0:
+            raise ValueError("max_form_misjudgment_rate must be within [0.0, 1.0]")
+
+
+@dataclass(frozen=True)
+class CalibrationSnapshot:
+    """Immutable calibration view captured once per query so one receipt never mixes versions."""
+
+    version_id: str
+    temperature: float
+    policy_version: str
+    min_calibrated_confidence: float
+    ood_energy_threshold: float
+    ood_lexical_overlap_floor: float
+    provenance_batch_ids: tuple[str, ...] = field(default_factory=tuple)
+    revoked: bool = False
+    selection_reason: str = "ACTIVE_VERSION"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "version_id": self.version_id,
+            "temperature": round(self.temperature, 6),
+            "policy_version": self.policy_version,
+            "min_calibrated_confidence": self.min_calibrated_confidence,
+            "ood_energy_threshold": self.ood_energy_threshold,
+            "ood_lexical_overlap_floor": self.ood_lexical_overlap_floor,
+            "provenance_batch_ids": list(self.provenance_batch_ids),
+            "revoked": self.revoked,
+            "selection_reason": self.selection_reason,
+        }
+
+
+@dataclass(frozen=True)
+class CalibrationApplicability:
+    """Per-query ruling: may this question form still ride the shared calibration or be held?"""
+
+    status: str
+    shared_calibration_used: bool
+    deferred: bool
+    reason_code: str
+    form_key: str
+    form_normalized: str
+    site_review_samples: int
+    global_review_samples: int
+    site_form_samples: int
+    site_form_misjudgments: int
+    global_form_samples: int
+    global_form_misjudgments: int
+    site_form_misjudgment_rate: float
+    global_form_misjudgment_rate: float
+    min_site_review_samples: int
+    min_form_review_samples: int
+    max_form_misjudgment_rate: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "shared_calibration_used": self.shared_calibration_used,
+            "deferred": self.deferred,
+            "reason_code": self.reason_code,
+            "form_key": self.form_key,
+            "form_normalized": self.form_normalized,
+            "site_review_samples": self.site_review_samples,
+            "global_review_samples": self.global_review_samples,
+            "site_form_samples": self.site_form_samples,
+            "site_form_misjudgments": self.site_form_misjudgments,
+            "global_form_samples": self.global_form_samples,
+            "global_form_misjudgments": self.global_form_misjudgments,
+            "site_form_misjudgment_rate": round(self.site_form_misjudgment_rate, 6),
+            "global_form_misjudgment_rate": round(self.global_form_misjudgment_rate, 6),
+            "min_site_review_samples": self.min_site_review_samples,
+            "min_form_review_samples": self.min_form_review_samples,
+            "max_form_misjudgment_rate": self.max_form_misjudgment_rate,
+        }
 
 
 @dataclass(frozen=True)
@@ -110,6 +196,10 @@ class EvidenceBrief:
     expired_notice: tuple[dict[str, Any], ...] = field(default_factory=tuple)
     cache_hit: bool = False
     cache_key: str = ""
+    calibration_version_id: str = ""
+    calibration_used: dict[str, Any] = field(default_factory=dict)
+    calibration_applicability: dict[str, Any] = field(default_factory=dict)
+    decision_basis: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -133,4 +223,8 @@ class EvidenceBrief:
             "expired_notice": list(self.expired_notice),
             "cache_hit": self.cache_hit,
             "cache_key": self.cache_key,
+            "calibration_version_id": self.calibration_version_id,
+            "calibration_used": dict(self.calibration_used),
+            "calibration_applicability": dict(self.calibration_applicability),
+            "decision_basis": self.decision_basis,
         }

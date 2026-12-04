@@ -1,0 +1,42 @@
+{
+  "batch_id": "B-BJ01-20261121",
+  "site_id": "SITE-BJ-01",
+  "protocol_id": "ONCO-2026-III",
+  "tier": "SITE_BLINDED",
+  "reviewer": "reviewer_lin_qc",
+  "reviewed_at": "2026-11-21T02:00:00Z",
+  "samples": [
+    {
+      "sample_id": "S-11",
+      "query": "基线总胆红素上限与肝转移患者的 ALT/AST 放宽规则？",
+      "raw_logit": 2.2,
+      "system_decision": "GROUNDED_BRIEF_READY",
+      "verdict": "CORRECT",
+      "reviewer_note": "无肝转移 2.5×ULN 的判断正确"
+    },
+    {
+      "sample_id": "S-12",
+      "query": "基线总胆红素上限与肝转移患者的 ALT/AST 放宽规则？",
+      "raw_logit": 2.3,
+      "system_decision": "GROUNDED_BRIEF_READY",
+      "verdict": "CORRECT",
+      "reviewer_note": ""
+    },
+    {
+      "sample_id": "S-13",
+      "query": "基线总胆红素上限与肝转移患者的 ALT/AST 放宽规则？",
+      "raw_logit": 2.1,
+      "system_decision": "REFUSED_LOW_CALIBRATED_CONFIDENCE",
+      "verdict": "MISJUDGED",
+      "reviewer_note": "实际条款已明确给出放宽规则，不应拒识"
+    },
+    {
+      "sample_id": "S-14",
+      "query": "基线总胆红素上限与肝转移患者的 ALT/AST 放宽规则？",
+      "raw_logit": 2.5,
+      "system_decision": "GROUNDED_BRIEF_READY",
+      "verdict": "MISJUDGED",
+      "reviewer_note": "引用了 2.0 版总胆红素阈值，与 3.0 口径不符"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
+from .calibration_reviews import ReviewBatchInput, ReviewSampleInput
 from .config import load_runtime_config
 from .pipeline import ClinicalTrialRagPipeline
 from .server import create_server
@@ -44,6 +45,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     export_cmd = subparsers.add_parser("export-ledger", help="Atomically export SQLite WAL query ledger to JSON.")
     export_cmd.add_argument("--output", required=True)
+
+    cal_cmd = subparsers.add_parser("calibration-summary", help="Show calibration versions and review batches.")
+    cal_cmd.add_argument("--protocol-id", default=None)
+    cal_cmd.add_argument("--site-id", default=None)
+
+    review_cmd = subparsers.add_parser("apply-review", help="Apply one review batch file (idempotent by batch_id).")
+    review_cmd.add_argument("--batch-file", required=True)
+
+    withdraw_cmd = subparsers.add_parser("withdraw-review", help="Withdraw a review batch and revoke dependent versions.")
+    withdraw_cmd.add_argument("--batch-id", required=True)
+    withdraw_cmd.add_argument("--reason", default="")
 
     serve_cmd = subparsers.add_parser("serve", help="Run pure-stdlib HTTP diagnostic and retrieval server.")
     serve_cmd.add_argument("--host", default=os.environ.get("CTRAG_HOST", "127.0.0.1"))
@@ -126,6 +138,53 @@ def main(argv: Sequence[str] | None = None) -> int:
             asked_at=args.asked_at,
         )
         _emit_json(result)
+        return 0
+
+    if args.command == "calibration-summary":
+        _emit_json(
+            {
+                "command": "calibration-summary",
+                **pipeline.calibration_summary(protocol_id=args.protocol_id, site_id=args.site_id),
+            }
+        )
+        return 0
+
+    if args.command == "apply-review":
+        with open(args.batch_file, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        samples = tuple(
+            ReviewSampleInput(
+                sample_id=str(item.get("sample_id", "")),
+                query=str(item.get("query", "")),
+                raw_logit=float(item.get("raw_logit", 0.0)),
+                system_decision=str(item.get("system_decision", "")),
+                verdict=str(item.get("verdict", "")),
+                receipt_id=str(item.get("receipt_id", "")),
+                form_key=str(item.get("form_key", "")),
+                form_normalized=str(item.get("form_normalized", "")),
+                reviewer_note=str(item.get("reviewer_note", "")),
+            )
+            for item in payload.get("samples", [])
+        )
+        batch = ReviewBatchInput(
+            batch_id=str(payload.get("batch_id", "")),
+            site_id=str(payload.get("site_id", "")),
+            protocol_id=str(payload.get("protocol_id", "")),
+            tier=str(payload.get("tier", "")),
+            reviewer=str(payload.get("reviewer", "")),
+            reviewed_at=str(payload.get("reviewed_at", "")),
+            samples=samples,
+        )
+        _emit_json({"command": "apply-review", "result": pipeline.apply_review_batch(batch)})
+        return 0
+
+    if args.command == "withdraw-review":
+        _emit_json(
+            {
+                "command": "withdraw-review",
+                "result": pipeline.withdraw_review_batch(args.batch_id, reason=args.reason),
+            }
+        )
         return 0
 
     if args.command == "export-ledger":

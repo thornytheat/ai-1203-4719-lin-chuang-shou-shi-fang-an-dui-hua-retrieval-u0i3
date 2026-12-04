@@ -24,8 +24,14 @@ class QueryReceiptRecord:
     cache_hit: bool
     refused: bool
     decision_code: str
+    raw_confidence: float
     calibrated_confidence: float
+    temperature_used: float
     ood_energy: float
+    calibration_version_id: str
+    calibration_used_json: dict[str, Any]
+    calibration_applicability_json: dict[str, Any]
+    decision_basis: str
     answer_summary: str
     citations: tuple[dict[str, Any], ...] = field(default_factory=tuple)
     expired_citations: tuple[dict[str, Any], ...] = field(default_factory=tuple)
@@ -53,8 +59,14 @@ class QueryReceiptRecord:
             "cache_hit": self.cache_hit,
             "refused": self.refused,
             "decision_code": self.decision_code,
+            "raw_confidence": round(self.raw_confidence, 6),
             "calibrated_confidence": round(self.calibrated_confidence, 6),
+            "temperature_used": round(self.temperature_used, 6),
             "ood_energy": round(self.ood_energy, 6),
+            "calibration_version_id": self.calibration_version_id,
+            "calibration_used": dict(self.calibration_used_json),
+            "calibration_applicability": dict(self.calibration_applicability_json),
+            "decision_basis": self.decision_basis,
             "answer_summary": self.answer_summary,
             "citations": list(self.citations),
             "expired_citations": list(self.expired_citations),

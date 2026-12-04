@@ -26,7 +26,10 @@
 - `acl_audit_events(event_id PK, grant_id, action, old_version, new_version, created_at, detail_json)`：授权变更流水。
 - `protocol_amendments(protocol_id, amendment_id, PK, ethics_approval_no, effective_at_utc, effective_epoch, supersedes, summary, revision_digest)`：伦理修订头表，按 `effective_epoch` 索引。
 - `protocol_clauses(protocol_id, amendment_id, clause_id, PK, section, blinded_tier, site_scope_json, title, text, text_sha256)`：修订条款表。
-- `crc_query_receipts(seq_id PK, receipt_id UNIQUE, session_id, turn_no, ..., revision_digest, acl_digest, config_hash, code_version, cache_key, decision_code, prev_receipt_sha256, receipt_sha256, recorded_at_utc)`：哈希链问答台账表。
+- `crc_query_receipts(seq_id PK, receipt_id UNIQUE, session_id, turn_no, ..., revision_digest, acl_digest, config_hash, code_version, cache_key, decision_code, calibration_version_id, decision_basis, prev_receipt_sha256, receipt_sha256, recorded_at_utc)`：哈希链问答台账表；每张回执固定记录其校准版本与判定依据。
+- `calibration_review_batches(batch_id PK, fingerprint, site_id, protocol_id, tier, reviewer, reviewed_at, sample_count, applied_versions_json, withdrawn, withdrawal_reason, ...)`：复核批次表，`fingerprint` 使同一批次重跑只生效一次、内容不一致即以冲突拒绝。
+- `calibration_review_samples(batch_id, sample_id, PK, query, form_key, form_normalized, raw_logit, verdict, label, withdrawn)`：逐条复核样本，撤回时置 `withdrawn=1`。
+- `calibration_versions(version_id PK, scope ∈ {SITE,SHARED}, site_id, protocol_id, tier, status ∈ {ACTIVE,SUPERSEDED,REVOKED}, temperature, metrics_json, source_batch_ids_json, predecessor_version_id, version_seq, revoked_at, revocation_reason)`：温度缩放校准版本；来源批次撤回即 `REVOKED` 且不再被选中。
 
 ## 4. 关键状态码契约
 
@@ -37,8 +40,18 @@
 - `ALL_CANDIDATES_BLINDED_DENIED`：当前账号对生效版本条款全部无权访问。
 - `EMPTY_HIT_NO_AUTHORIZED_CLAUSE`：授权条款非空但未检索到超过得分下限的条款。
 - `NO_EFFECTIVE_PROTOCOL_AMENDMENT`：所查 `as_of` 时刻尚无生效伦理修订。
+- `REFUSED_DEFERRED_LOCAL_CALIBRATION`：本中心自有复核样本不足以独立校准，且该问法在本中心已被复核判为误判，暂缓沿用共用校准，要求人工复核。
+- `REFUSED_CALIBRATION_VERSION_REVOKED`：回执绑定的校准版本已被复核结论撤回，禁止基于该版本继续放行。
 
-## 5. 缓存失效与原子导出
+## 5. 复核驱动的置信度校准
+
+- 复核批次按 `batch_id` 幂等：逐字节相同重跑返回 `REPLAY_IDENTICAL_BATCH_NO_EFFECT`，不重复计入样本；同一 `batch_id` 内容不同则抛 `ReviewBatchConflictError`。
+- 每个 `(protocol_id, tier, site_id)` 若活跃复核样本数 ≥ `min_calibration_samples` 即拟合本地 `SITE` 版本；全体活跃样本同时拟合跨中心 `SHARED` 版本（样本不足时回退到 `baseline_calibration_version_id`）。
+- 撤回复核批次会将来源批次被列为 `source_batch_ids` 的所有版本置为 `REVOKED`，并用幸存样本重建 `SITE`/`SHARED` 版本；撤回批次永不再进入任何新版本。
+- 每个问答回执在 `ask_turn` 的校准锁内一次性抓取 `CalibrationSnapshot`（版本号+温度+门限）与适用性裁定，检索、合成与写台账共用同一快照，故同一回执的置信度与拒识结论不会混用两个版本。
+- 系统对“还能沿用共用校准”的问法做逐问裁定：本地样本充足且同问法无超过 `max_form_misjudgment_rate` 的误判时放行；本地样本不足又存在同问法误判（含低配额未证实）时 `deferred=True` 并返回 `REFUSED_DEFERRED_LOCAL_CALIBRATION`。
+
+## 6. 缓存失效与原子导出
 
 - 缓存键由 `(code_version, config_hash, protocol_id, site_id, user_id, revision_digest, acl_digest, query_key)` 联合生成 SHA-256 截断键；任意一项变更即自动绕过旧缓存。
 - 台账导出采用同目录临时文件写入、`fsync` 落盘、`os.replace` 原子替换，确保异常中断不产生半写 JSON。

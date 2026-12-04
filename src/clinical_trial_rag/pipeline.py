@@ -11,6 +11,11 @@ from .blinded_role_guard import (
     RoleGrant,
     StaleGrantVersionError,
 )
+from .calibration_reviews import (
+    CalibrationReviewService,
+    ReviewBatchInput,
+    ReviewWithdrawalResult,
+)
 from .citation_expiry_check import CitationExpiryCheckService
 from .config import RuntimeConfig
 from .crc_query_ledger import CrcQueryLedgerService, LedgerExportSummary
@@ -42,6 +47,11 @@ class ClinicalTrialRagPipeline:
         )
         self.brief_builder = EvidenceBriefBuilderService(policy=config.calibration_policy)
         self.ledger = CrcQueryLedgerService(db_path=db_path)
+        self.calibration_reviews = CalibrationReviewService(
+            db_path=db_path,
+            policy=config.calibration_policy,
+            acl_tier_resolver=self.role_guard.resolve_calibration_tier,
+        )
 
     def load_sample_directory(self, sample_dir: str | Path) -> dict[str, Any]:
         base = Path(sample_dir)
@@ -79,54 +89,86 @@ class ClinicalTrialRagPipeline:
             asked_at_utc=as_of_utc,
             default_protocol_id=protocol_id,
         )
-        expiry_report, cached_outcome = self.expiry_checker.inspect_and_lookup_cache(
-            session_id=session_id,
-            protocol_id=protocol_id,
-            site_id=site_id,
-            user_id=user_id,
-            as_of_timestamp=as_of_utc,
-            rewritten_query=resolved.rewritten_query,
-            config_hash=self.config.config_hash,
-        )
-        if cached_outcome is not None:
-            outcome = cached_outcome
-        else:
-            outcome = self.retriever.retrieve(
+        # Hold the calibration lock for the whole receipt: retrieval, snapshot capture, answer
+        # synthesis and ledger append all observe a single calibration version (no mid-receipt switch).
+        with self.calibration_reviews.calibrated_query():
+            expiry_report, cached_outcome = self.expiry_checker.inspect_and_lookup_cache(
+                session_id=session_id,
                 protocol_id=protocol_id,
                 site_id=site_id,
                 user_id=user_id,
                 as_of_timestamp=as_of_utc,
-                resolved_query=resolved,
-            )
-            self.expiry_checker.record_retrieval_and_pins(
-                session_id=session_id,
-                turn_no=resolved.turn_no,
                 rewritten_query=resolved.rewritten_query,
                 config_hash=self.config.config_hash,
-                outcome=outcome,
             )
+            if cached_outcome is not None:
+                outcome = cached_outcome
+            else:
+                outcome = self.retriever.retrieve(
+                    protocol_id=protocol_id,
+                    site_id=site_id,
+                    user_id=user_id,
+                    as_of_timestamp=as_of_utc,
+                    resolved_query=resolved,
+                )
+                self.expiry_checker.record_retrieval_and_pins(
+                    session_id=session_id,
+                    turn_no=resolved.turn_no,
+                    rewritten_query=resolved.rewritten_query,
+                    config_hash=self.config.config_hash,
+                    outcome=outcome,
+                )
 
-        brief = self.brief_builder.build_brief(
-            session_id=session_id,
-            turn_no=resolved.turn_no,
-            raw_query=query,
-            outcome=outcome,
-            expiry_report=expiry_report,
-        )
-        receipt = self.ledger.append_receipt(
-            brief=brief,
-            expiry_report=expiry_report,
-            raw_query=query,
-            rewritten_query=resolved.rewritten_query,
-            config_hash=self.config.config_hash,
-            code_version=self.config.code_version,
-        )
+            calibration_context = self.calibration_reviews.build_calibration_context(
+                protocol_id=protocol_id,
+                site_id=site_id,
+                user_id=user_id,
+                query=query,
+            )
+            brief = self.brief_builder.build_brief(
+                session_id=session_id,
+                turn_no=resolved.turn_no,
+                raw_query=query,
+                outcome=outcome,
+                expiry_report=expiry_report,
+                calibration=calibration_context.snapshot,
+                applicability=calibration_context.applicability,
+            )
+            receipt = self.ledger.append_receipt(
+                brief=brief,
+                expiry_report=expiry_report,
+                raw_query=query,
+                rewritten_query=resolved.rewritten_query,
+                config_hash=self.config.config_hash,
+                code_version=self.config.code_version,
+            )
         return {
             "receipt_id": receipt.receipt_id,
+            "calibration_tier": calibration_context.calibration_tier,
             "resolved_query": resolved.to_dict(),
             "expiry_report": expiry_report.to_dict(),
             "retrieval": outcome.to_dict(),
             "brief": brief.to_dict(),
+        }
+
+    def apply_review_batch(self, batch: ReviewBatchInput) -> dict[str, Any]:
+        return self.calibration_reviews.apply_review_batch(batch).to_dict()
+
+    def withdraw_review_batch(self, batch_id: str, reason: str = "") -> dict[str, Any]:
+        return self.calibration_reviews.withdraw_review_batch(batch_id, reason=reason).to_dict()
+
+    def calibration_summary(
+        self,
+        protocol_id: str | None = None,
+        site_id: str | None = None,
+    ) -> dict[str, Any]:
+        versions = self.calibration_reviews.list_versions(protocol_id=protocol_id, site_id=site_id)
+        batches = self.calibration_reviews.list_batches(include_withdrawn=True)
+        return {
+            "policy_version": self.config.calibration_policy.policy_version,
+            "baseline_calibration_version_id": self.config.calibration_policy.baseline_calibration_version_id,
+            "versions": [item.to_dict() for item in versions],
+            "batches": [item.to_dict() for item in batches],
         }
 
     def replay_sample_sessions(self, sessions_file: str | Path) -> list[dict[str, Any]]:

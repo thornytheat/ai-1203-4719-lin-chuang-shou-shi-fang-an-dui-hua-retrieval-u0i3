@@ -108,6 +108,17 @@ def load_runtime_config(
         refusal_code_ood=str(cal_raw.get("refusal_code_ood", "REFUSED_OOD_QUERY")),
         refusal_code_unblinding=str(cal_raw.get("refusal_code_unblinding", "REFUSED_BLINDED_PRIVILEGE_PROBE")),
         refusal_code_low_conf=str(cal_raw.get("refusal_code_low_conf", "REFUSED_LOW_CALIBRATED_CONFIDENCE")),
+        baseline_calibration_version_id=str(cal_raw.get("baseline_calibration_version_id", "CAL-BASELINE-v1")),
+        min_calibration_samples=int(cal_raw.get("min_calibration_samples", 2)),
+        min_site_review_samples=int(cal_raw.get("min_site_review_samples", 5)),
+        min_form_review_samples=int(cal_raw.get("min_form_review_samples", 3)),
+        max_form_misjudgment_rate=float(cal_raw.get("max_form_misjudgment_rate", 0.5)),
+        refusal_code_deferred_calibration=str(
+            cal_raw.get("refusal_code_deferred_calibration", "REFUSED_DEFERRED_LOCAL_CALIBRATION")
+        ),
+        refusal_code_revoked_calibration=str(
+            cal_raw.get("refusal_code_revoked_calibration", "REFUSED_CALIBRATION_VERSION_REVOKED")
+        ),
     )
 
     config_hash = compute_config_hash(ret_raw, cal_raw)

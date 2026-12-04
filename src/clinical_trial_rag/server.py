@@ -12,6 +12,13 @@ from .blinded_role_guard import (
     GrantValidationError,
     StaleGrantVersionError,
 )
+from .calibration_reviews import (
+    CalibrationReviewError,
+    ReviewBatchConflictError,
+    ReviewBatchInput,
+    ReviewSampleInput,
+    UnknownReviewBatchError,
+)
 from .pipeline import ClinicalTrialRagPipeline
 from .protocol_amend_vault import AmendmentValidationError
 
@@ -25,6 +32,9 @@ ROUTE_CATALOG: list[dict[str, str]] = [
     {"method": "POST", "path": "/api/v1/ask", "summary": "Execute multi-turn blinded eligibility retrieval"},
     {"method": "GET", "path": "/api/v1/audit/integrity", "summary": "Bidirectional ACL & ledger chain integrity audit"},
     {"method": "GET", "path": "/api/v1/ledger", "summary": "List persisted CRC query receipts"},
+    {"method": "GET", "path": "/api/v1/calibration/versions", "summary": "List review-driven calibration versions"},
+    {"method": "POST", "path": "/api/v1/calibration/reviews", "summary": "Apply a review batch exactly once"},
+    {"method": "POST", "path": "/api/v1/calibration/reviews/withdraw", "summary": "Withdraw a review batch and revoke its calibration versions"},
 ]
 
 
@@ -113,6 +123,13 @@ class ClinicalTrialRagRequestHandler(BaseHTTPRequestHandler):
                     },
                 )
                 return
+            if path == "/api/v1/calibration/versions":
+                payload = pipeline.calibration_summary(
+                    protocol_id=query.get("protocol_id", [None])[0],
+                    site_id=query.get("site_id", [None])[0],
+                )
+                self._send_json(HTTPStatus.OK, payload)
+                return
             if path == "/api/v1/ledger":
                 session_id = query.get("session_id", [None])[0]
                 protocol_id = query.get("protocol_id", [None])[0]
@@ -177,6 +194,50 @@ class ClinicalTrialRagRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, {"grant": updated.to_dict()})
                 return
 
+            if path == "/api/v1/calibration/reviews":
+                samples_payload = body.get("samples")
+                if not isinstance(samples_payload, list) or not samples_payload:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "samples must be a non-empty array"})
+                    return
+                samples = tuple(
+                    ReviewSampleInput(
+                        sample_id=str(item.get("sample_id", "")),
+                        query=str(item.get("query", "")),
+                        raw_logit=float(item.get("raw_logit", 0.0)),
+                        system_decision=str(item.get("system_decision", "")),
+                        verdict=str(item.get("verdict", "")),
+                        receipt_id=str(item.get("receipt_id", "")),
+                        form_key=str(item.get("form_key", "")),
+                        form_normalized=str(item.get("form_normalized", "")),
+                        reviewer_note=str(item.get("reviewer_note", "")),
+                    )
+                    for item in samples_payload
+                    if isinstance(item, dict)
+                )
+                batch = ReviewBatchInput(
+                    batch_id=str(body.get("batch_id", "")),
+                    site_id=str(body.get("site_id", "")),
+                    protocol_id=str(body.get("protocol_id", "")),
+                    tier=str(body.get("tier", "")),
+                    reviewer=str(body.get("reviewer", "")),
+                    reviewed_at=str(body.get("reviewed_at", "")),
+                    samples=samples,
+                )
+                result = pipeline.apply_review_batch(batch)
+                status = HTTPStatus.CONFLICT if result.get("replay") is False and result.get("applied") is False else HTTPStatus.OK
+                self._send_json(status, result)
+                return
+
+            if path == "/api/v1/calibration/reviews/withdraw":
+                batch_id = str(body.get("batch_id", "")).strip()
+                if not batch_id:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "batch_id is required"})
+                    return
+                reason = str(body.get("reason", ""))
+                result = pipeline.withdraw_review_batch(batch_id, reason=reason)
+                self._send_json(HTTPStatus.OK, result)
+                return
+
             if path == "/api/v1/amendments":
                 amendment = pipeline.amend_vault.ingest_amendment(
                     protocol_id=str(body.get("protocol_id", "")),
@@ -202,7 +263,23 @@ class ClinicalTrialRagRequestHandler(BaseHTTPRequestHandler):
                     "actual_version": exc.actual_version,
                 },
             )
-        except (ValueError, json.JSONDecodeError, AmendmentValidationError, GrantValidationError) as exc:
+        except ReviewBatchConflictError as exc:
+            self._send_json(
+                HTTPStatus.CONFLICT,
+                {
+                    "error": str(exc),
+                    "error_code": "REVIEW_BATCH_CONFLICT",
+                    "batch_id": exc.batch_id,
+                    "existing_fingerprint": exc.existing_fingerprint,
+                    "incoming_fingerprint": exc.incoming_fingerprint,
+                },
+            )
+        except UnknownReviewBatchError as exc:
+            self._send_json(
+                HTTPStatus.NOT_FOUND,
+                {"error": str(exc), "error_code": "UNKNOWN_REVIEW_BATCH", "batch_id": exc.batch_id},
+            )
+        except (ValueError, json.JSONDecodeError, AmendmentValidationError, GrantValidationError, CalibrationReviewError) as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
 
 

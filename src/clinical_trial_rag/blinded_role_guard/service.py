@@ -319,6 +319,17 @@ class BlindedRoleGuardService:
             ).fetchone()
         return self._row_to_grant(row) if row is not None else None
 
+    def resolve_calibration_tier(self, protocol_id: str, site_id: str, user_id: str) -> str:
+        """Calibration tiers must never widen ACL: pick the most privileged tier the user may read.
+
+        A user who can read SITE_BLINDED clauses calibrates at that tier; everyone else calibrates
+        at the public tier, even if they hold elevated-but-unrelated grants.
+        """
+        grant = self.resolve_user_grant(protocol_id=protocol_id, site_id=site_id, user_id=user_id)
+        if grant is not None and grant.status == "ACTIVE" and BlindedTier.SITE_BLINDED in grant.allowed_tiers:
+            return BlindedTier.SITE_BLINDED.value
+        return BlindedTier.PUBLIC_PROTOCOL.value
+
     def evaluate_clause_access(
         self,
         protocol_id: str,
